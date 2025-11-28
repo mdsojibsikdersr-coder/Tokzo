@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tokzo - Task Earning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <!-- Firebase Authentication -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <!-- Firebase Realtime Database -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    
+    <!-- Monetag Ad sdk Script -->
+    <script src='//libtl.com/sdk.js' data-zone='10240826' data-sdk='show_10240826'></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overscroll-behavior-y: contain; 
+            background-color: #f3f4f6;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #4C6EF5 0%, #3B5BDB 100%);
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #FFB100 0%, #FF8A00 100%);
+        }
+        
+        .bank-card-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        .task-card-gradient {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .refer-card-gradient {
+            background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+        }
+
+        /* Spin Wheel Gradient */
+        .spin-bg-gradient {
+            background: linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .smooth-transition {
+            transition: all 0.3s ease;
+        }
+
+        .loading-bar {
+            transition: width 0.1s linear;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .dot {
+            transition: all 0.4s ease;
+            width: 8px;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .dot.active {
+            background-color: #ffffff;
+            width: 24px;
+            border-radius: 4px;
+        }
+        
+        @keyframes pulse-custom {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        
+        .play-pulse {
+            animation: pulse-custom 2s infinite;
+        }
+
+        /* ---------------------------------------------------- */
+        /* NEW ONBOARDING ANIMATIONS (UPDATED REQUEST) START */
+        /* ---------------------------------------------------- */
+        
+        /* 1. Background Color Animation */
+        .onboard-animated-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #6B8DD6, #8E37D7);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 3D Glass Card */
+        .onboard-card-3d {
+            position: relative;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.37),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            animation: float-card 6s ease-in-out infinite;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .icon-3d {
+            font-size: 8rem;
+            color: white;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+            z-index: 10;
+            transform: translateZ(50px);
+        }
+
+        @keyframes float-card {
+            0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+            50% { transform: translateY(-20px) rotateX(5deg) rotateY(-5deg); }
+        }
+
+        /* 2. Advanced Text Animation */
+        @keyframes textRevealAdvanced {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+                filter: blur(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .animate-text-advanced {
+            opacity: 0; /* Hidden initially */
+            animation: textRevealAdvanced 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        /* ---------------------------------------------------- */
+        /* NEW ONBOARDING ANIMATIONS END */
+        /* ---------------------------------------------------- */
+
+        /* Spinner Styles */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            position: relative;
+            overflow: hidden;
+            background: conic-gradient(
+                #FF5733 0deg 60deg,
+                #33FF57 60deg 120deg,
+                #3357FF 120deg 180deg,
+                #F333FF 180deg 240deg,
+                #FF33A8 240deg 300deg,
+                #FFC300 300deg 360deg
+            );
+        }
+        .wheel-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            text-shadow: 1px 1px 2px black;
+        }
+        .marker {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid #FFD700;
+            z-index: 10;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            border: 4px solid #4A00E0;
+        }
+
+        /* Loader Overlay */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Withdraw Specific Styles */
+        .method-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .method-card.active {
+            border-color: #3B82F6;
+            background-color: #EFF6FF;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1), 0 2px 4px -1px rgba(59, 130, 246, 0.06);
+        }
+        .method-card:hover {
+            transform: translateY(-2px);
+        }
+        .check-icon {
+            display: none;
+        }
+        .method-card.active .check-icon {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Ad Loader Overlay -->
+    <div id="ad-loader-overlay" class="hidden loader-overlay">
+        <div class="spinner"></div>
+        <p>Loading Ad...</p>
+    </div>
+
+    <div id="app" class="w-full max-w-md mx-auto bg-white min-h-screen relative overflow-hidden shadow-2xl">
+        
+        <!-- Splash Screen -->
+        <div id="splash-screen" class="gradient-bg h-screen w-full flex flex-col justify-center items-center text-white px-6">
+            <div class="w-32 h-32 bg-white rounded-2xl flex items-center justify-center mb-8 shadow-lg p-2 animate-bounce">
+                <img src="https://drive.google.com/thumbnail?id=1rni0vSVyWYkIw9Ej6hXHif0z3DGBUNM0&sz=w500" 
+                     alt="Tokzo Logo" 
+                     class="w-full h-full object-contain rounded-xl">
+            </div>
+            
+            <h1 class="text-4xl font-bold mb-3 tracking-wide">Tokzo</h1>
+            <p class="text-blue-100 text-center text-lg">Earn money by completing tasks</p>
+            
+            <div class="mt-12 w-48 h-1.5 bg-blue-800/30 rounded-full relative overflow-hidden">
+                <div class="absolute top-0 left-0 h-full bg-yellow-400 rounded-full loading-bar"></div>
+            </div>
+            
+            <p class="absolute bottom-8 text-xs text-blue-200 opacity-70">Version 1.0.0</p>
+        </div>
+
+        <!-- NEW UPDATED ONBOARDING SCREENS (Animated BG & Advanced Text) -->
+        <div id="onboarding-screens" class="hidden h-screen w-full flex flex-col relative onboard-animated-bg">
+             <div class="flex-grow overflow-hidden relative">
+                <div class="flex h-full transition-transform duration-500 ease-out" id="onboarding-container">
+                    
+                    <!-- Slide 1: Tasks -->
+                    <div class="min-w-full h-full flex flex-col items-center justify-center p-8 text-center text-white">
+                        <div class="w-full flex-grow flex items-center justify-center relative">
+                            <!-- 3D Glass Card -->
+                            <div class="onboard-card-3d">
+                                <i class="fas fa-clipboard-check icon-3d"></i>
+                            </div>
+                        </div>
+                        <div class="mb-16">
+                            <h2 class="text-3xl font-extrabold mb-4 animate-text-advanced delay-100 tracking-tight">Complete Tasks</h2>
+                            <p class="text-blue-100 text-base leading-relaxed px-4 animate-text-advanced delay-200">Complete simple daily activities & tasks to unlock premium rewards and coins effortlessly.</p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 2: Watch Ads -->
+                    <div class="min-w-full h-full flex flex-col items-center justify-center p-8 text-center text-white">
+                        <div class="w-full flex-grow flex items-center justify-center relative">
+                            <!-- 3D Glass Card -->
+                            <div class="onboard-card-3d">
+                                <i class="fas fa-play-circle icon-3d"></i>
+                            </div>
+                        </div>
+                        <div class="mb-16">
+                            <h2 class="text-3xl font-extrabold mb-4 animate-text-advanced delay-100 tracking-tight">Watch & Earn</h2>
+                            <p class="text-blue-100 text-base leading-relaxed px-4 animate-text-advanced delay-200">Watch short engaging videos and get rewarded instantly with real money for your time.</p>
+                        </div>
+                    </div>
+
+                    <!-- Slide 3: Withdraw -->
+                    <div class="min-w-full h-full flex flex-col items-center justify-center p-8 text-center text-white">
+                        <div class="w-full flex-grow flex items-center justify-center relative">
+                            <!-- 3D Glass Card -->
+                            <div class="onboard-card-3d">
+                                <i class="fas fa-wallet icon-3d"></i>
+                            </div>
+                        </div>
+                        <div class="mb-16">
+                            <h2 class="text-3xl font-extrabold mb-4 animate-text-advanced delay-100 tracking-tight">Fast Withdrawal</h2>
+                            <p class="text-blue-100 text-base leading-relaxed px-4 animate-text-advanced delay-200">Securely convert your coins to real cash and withdraw to Bkash, Nagad or Crypto instantly.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div class="h-24 w-full px-8 pb-8 flex flex-col justify-end bg-transparent z-10">
+                <div class="flex justify-center space-x-2 mb-8">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+                <div class="flex justify-between items-center w-full">
+                    <button class="text-white/70 font-semibold text-sm px-4 py-2 hover:text-white transition" id="skip-btn">Skip</button>
+                    <button class="bg-white text-blue-600 px-10 py-3 rounded-2xl font-bold shadow-lg shadow-black/20 active:scale-95 transition-all hover:bg-gray-50" id="next-btn">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="hidden h-screen p-6 flex flex-col justify-center">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+                <p class="text-gray-600">Sign in to your account</p>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 mb-2" for="email">Email</label>
+                    <input type="email" id="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email">
+                    <div id="login-email-error" class="error-message"></div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2" for="password">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your password">
+                    <div id="login-password-error" class="error-message"></div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="h-4 w-4 text-blue-500 rounded">
+                        <label for="remember" class="ml-2 text-gray-700">Remember me</label>
+                    </div>
+                    <a href="#" class="text-blue-500">Forgot password?</a>
+                </div>
+                <button type="button" id="login-btn" class="w-full gradient-bg text-white py-3 rounded-lg font-medium mt-6">Login</button>
+                <div class="relative flex items-center my-6">
+                    <div class="flex-grow border-t border-gray-300"></div>
+                    <span class="flex-shrink mx-4 text-gray-500">Or continue with</span>
+                    <div class="flex-grow border-t border-gray-300"></div>
+                </div>
+                <button type="button" id="google-login-btn" class="w-full flex items-center justify-center gap-3 border border-gray-300 py-3 rounded-lg font-medium">
+                    <i class="fab fa-google text-red-500"></i>
+                    <span>Sign in with Google</span>
+                </button>
+                <div class="text-center mt-6">
+                    <p class="text-gray-600">Don't have an account? <a href="#" class="text-blue-500 font-medium" id="go-to-signup">Sign up</a></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Signup Screen -->
+        <div id="signup-screen" class="hidden h-screen p-6 flex flex-col justify-center">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Create Account</h1>
+                <p class="text-gray-600">Sign up to start earning</p>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 mb-2" for="name">Full Name</label>
+                    <input type="text" id="name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your full name">
+                    <div id="signup-name-error" class="error-message"></div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2" for="signup-email">Email</label>
+                    <input type="email" id="signup-email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email">
+                    <div id="signup-email-error" class="error-message"></div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2" for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Create a password">
+                    <div id="signup-password-error" class="error-message"></div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2" for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Confirm your password">
+                    <div id="signup-confirm-error" class="error-message"></div>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2" for="referral">Referral Code (Optional)</label>
+                    <input type="text" id="referral" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter referral code">
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" id="terms" class="h-4 w-4 text-blue-500 rounded">
+                    <label for="terms" class="ml-2 text-gray-700">I agree to the <a href="#" class="text-blue-500">Terms & Conditions</a></label>
+                    <div id="signup-terms-error" class="error-message ml-2"></div>
+                </div>
+                <button type="button" id="signup-btn" class="w-full gradient-bg text-white py-3 rounded-lg font-medium mt-6">Create Account</button>
+                <div class="text-center mt-6">
+                    <p class="text-gray-600">Already have an account? <a href="#" class="text-blue-500 font-medium" id="go-to-login">Sign in</a></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Watch Ads Screen (Monetag Integration with Withdraw Button) -->
+        <div id="watch-ads-screen" class="hidden h-screen flex flex-col bg-gray-50 overflow-y-auto">
+            <div class="p-4 flex items-center">
+                <button id="back-from-ads" class="w-10 h-10 bg-white rounded-full shadow flex items-center justify-center text-gray-600 hover:text-blue-500">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="ml-4 text-xl font-bold text-gray-800">Watch & Earn</h1>
+            </div>
+            <div class="mx-4 mt-2 mb-6">
+                <div class="bank-card-gradient rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10"></div>
+                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 rounded-full bg-white opacity-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <p class="text-blue-200 text-xs font-medium uppercase tracking-wider">Watch Ads Total Income</p>
+                                <h2 class="text-3xl font-bold mt-1" id="ad-revenue-display">৳ 0.00</h2>
+                            </div>
+                            <!-- WITHDRAW BUTTON REPLACEMENT -->
+                            <div onclick="openWithdrawScreen()" class="cursor-pointer bg-white/20 hover:bg-white/30 transition-all rounded-lg p-2 backdrop-blur-sm flex flex-col items-center justify-center min-w-[70px]">
+                                <i class="fas fa-money-bill-wave text-white mb-1"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-wider">Withdraw</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                            <div>
+                                <p class="text-[10px] text-blue-200 uppercase">Total Watched</p>
+                                <p class="font-bold text-lg" id="ad-total-watched">0</p>
+                            </div>
+                            <div class="border-l border-white/20">
+                                <p class="text-[10px] text-blue-200 uppercase">Today</p>
+                                <p class="font-bold text-lg" id="ad-today-watched">0</p>
+                            </div>
+                            <div class="border-l border-white/20">
+                                <p class="text-[10px] text-blue-200 uppercase">Per Ad Rate</p>
+                                <p class="font-bold text-lg">৳50</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-grow px-6 pb-6 flex items-center justify-center">
+                <div class="w-full bg-white rounded-3xl shadow-xl p-8 relative overflow-hidden border border-gray-100">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 to-purple-500"></div>
+                    <div class="text-center">
+                        <div class="mb-6 relative inline-block">
+                            <div class="absolute inset-0 bg-blue-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
+                            <img src="https://cdn-icons-png.flaticon.com/128/4406/4406124.png" alt="Play" class="w-24 h-24 relative z-10 play-pulse cursor-pointer object-contain">
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Watch a Tokzo Ads</h3>
+                        <p class="text-gray-500 mb-8 font-medium">Earn <span class="text-green-500 font-bold">50 TK</span> for every ad</p>
+                        <button id="monetag-watch-btn" class="w-full gradient-bg text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-blue-500/30 transform transition active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fas fa-play"></i> Watch Now
+                        </button>
+                        <p class="text-xs text-gray-400 mt-4">Clicking watch now will show a sponsored video.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Withdraw Screen (Integrated from Withdraw.html) -->
+        <div id="withdraw-screen" class="hidden h-screen flex flex-col bg-white overflow-y-auto">
+            
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-white text-center relative">
+                <!-- Back Button -->
+                <button onclick="closeWithdrawScreen()" class="absolute left-4 top-6 text-white hover:text-gray-200">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                
+                <!-- NEW: Withdraw History Button -->
+                <button onclick="openWithdrawHistory()" class="absolute right-4 top-6 text-white hover:text-gray-200" title="History">
+                    <i class="fas fa-history text-xl"></i>
+                </button>
+
+                <h2 class="text-xl font-bold">Withdraw Funds</h2>
+                <p class="text-blue-100 text-sm mt-1">Select a method to withdraw</p>
+                
+                <!-- Balance Display -->
+                <div class="mt-4 bg-white/20 backdrop-blur-sm rounded-lg p-3 inline-block min-w-[150px]">
+                    <p class="text-xs text-blue-100 uppercase tracking-wider">Available Balance</p>
+                    <p class="text-2xl font-bold" id="withdraw-available-balance">৳ 0.00</p>
+                </div>
+            </div>
+
+            <!-- Payment Methods Grid -->
+            <div class="p-6">
+                <h3 class="text-gray-700 font-semibold mb-4 text-sm uppercase tracking-wide">Select Method</h3>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <!-- Bkash -->
+                    <div class="method-card bg-gray-50 rounded-xl p-3 flex flex-col items-center justify-center relative h-28" onclick="selectMethod('bkash')">
+                        <div class="absolute top-1 right-1 check-icon text-blue-500">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <img src="https://freelogopng.com/images/all_img/1656234745bkash-app-logo-png.png" alt="Bkash" class="h-12 object-contain mb-2">
+                        <span class="text-xs font-medium text-gray-600">Bkash</span>
+                    </div>
+
+                    <!-- Nagad -->
+                    <div class="method-card bg-gray-50 rounded-xl p-3 flex flex-col items-center justify-center relative h-28" onclick="selectMethod('nagad')">
+                        <div class="absolute top-1 right-1 check-icon text-blue-500">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <img src="https://freelogopng.com/images/all_img/1679248787Nagad-Logo.png" alt="Nagad" class="h-10 object-contain mb-2">
+                        <span class="text-xs font-medium text-gray-600">Nagad</span>
+                    </div>
+
+                    <!-- TRC20/USDT -->
+                    <div class="method-card bg-gray-50 rounded-xl p-3 flex flex-col items-center justify-center relative h-28" onclick="selectMethod('trc20')">
+                        <div class="absolute top-1 right-1 check-icon text-blue-500">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <img src="https://cryptologos.cc/logos/tether-usdt-logo.png" alt="TRC20" class="h-12 object-contain mb-2">
+                        <span class="text-xs font-medium text-gray-600">TRC20</span>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <form id="withdraw-form" class="space-y-5 hidden opacity-0 transition-opacity duration-500">
+                    
+                    <!-- Account Number Input -->
+                    <div>
+                        <label class="block text-gray-700 text-sm font-medium mb-2" id="account-label">Wallet Number</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3.5 text-gray-400">
+                                <i class="fas fa-wallet"></i>
+                            </span>
+                            <input type="text" id="account-number" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Enter number">
+                        </div>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="block text-gray-700 text-sm font-medium">Amount</label>
+                            <span class="text-xs text-red-500 font-medium" id="min-limit-text">Min: 105 ৳</span>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3.5 text-gray-500 font-bold" id="currency-symbol">৳</span>
+                            <input type="number" id="amount" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="0.00" oninput="calculateTotal()">
+                        </div>
+                        <p class="text-xs text-red-500 mt-1 hidden" id="error-msg">Amount is less than minimum limit</p>
+                    </div>
+
+                    <!-- Summary Card -->
+                    <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">Withdrawal Fee</span>
+                            <span class="font-medium text-gray-700" id="fee-display">0.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-500">You Will Receive</span>
+                            <span class="font-bold text-blue-600" id="receive-display">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="button" onclick="processWithdraw()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-xl font-bold shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transform active:scale-95 transition-all">
+                        Confirm Withdraw
+                    </button>
+                </form>
+
+                <!-- Placeholder State -->
+                <div id="select-msg" class="text-center py-8 text-gray-400">
+                    <i class="fas fa-hand-pointer text-4xl mb-3 animate-bounce"></i>
+                    <p>Please select a payment method above</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NEW: Withdraw History Screen -->
+        <div id="withdraw-history-screen" class="hidden h-screen flex flex-col bg-gray-50 overflow-y-auto">
+             <div class="bg-gradient-to-r from-blue-600 to-blue-700 p-6 text-white flex items-center shadow-lg">
+                <button onclick="closeWithdrawHistory()" class="text-white hover:text-gray-200">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <h1 class="ml-4 text-xl font-bold">Withdraw History</h1>
+            </div>
+            <div class="p-6">
+                <!-- Site Name Header -->
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-blue-600 tracking-wider">Tokzo</h2>
+                    <p class="text-gray-500 text-sm">Transaction Records (Last 7 Days)</p>
+                </div>
+                
+                <!-- History List Container -->
+                <div id="full-withdrawal-list" class="space-y-4">
+                    <!-- History items will be injected here via JS -->
+                    <div class="text-center text-gray-400 py-10">
+                        <div class="spinner border-t-blue-500 mx-auto"></div>
+                        <p class="mt-2">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Task Screen -->
+        <div id="daily-task-screen" class="hidden h-screen flex flex-col bg-gray-50 overflow-y-auto">
+            <div class="p-4 flex items-center">
+                <button id="back-from-daily-task" class="w-10 h-10 bg-white rounded-full shadow flex items-center justify-center text-gray-600 hover:text-green-500">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="ml-4 text-xl font-bold text-gray-800">Daily Task</h1>
+            </div>
+            <div class="mx-4 mt-2 mb-6">
+                <div class="task-card-gradient rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10"></div>
+                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 rounded-full bg-white opacity-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <p class="text-green-100 text-xs font-medium uppercase tracking-wider">Total Balance</p>
+                                <h2 class="text-3xl font-bold mt-1" id="dt-total-balance">৳ 0.00</h2>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                                <i class="fas fa-wallet text-white"></i>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                            <div>
+                                <p class="text-[10px] text-green-100 uppercase">Today Income</p>
+                                <p class="font-bold text-lg" id="dt-today-income">৳ 0.00</p>
+                            </div>
+                            <div class="border-l border-white/20">
+                                <p class="text-[10px] text-green-100 uppercase">Total Completed</p>
+                                <p class="font-bold text-lg" id="dt-total-tasks">0</p>
+                            </div>
+                            <div class="border-l border-white/20">
+                                <p class="text-[10px] text-green-100 uppercase">Today Task</p>
+                                <p class="font-bold text-lg" id="dt-today-tasks">0/20</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="task-lock-container" class="hidden mx-6 mb-4 bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-center">
+                <p class="font-bold mb-1"><i class="fas fa-clock mr-2"></i>Tasks Locked!</p>
+                <p class="text-sm">Come back in:</p>
+                <p class="text-xl font-mono font-bold mt-1" id="task-countdown-timer">00:00:00</p>
+            </div>
+            <div class="flex-grow px-6 pb-6 flex items-center justify-center">
+                <div class="w-full bg-white rounded-3xl shadow-xl p-8 relative overflow-hidden border border-gray-100">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-green-400 to-teal-500"></div>
+                    <div class="text-center">
+                        <div class="mb-6 relative inline-block">
+                            <div class="absolute inset-0 bg-green-500 rounded-full blur-xl opacity-20 animate-pulse"></div>
+                            <img src="https://cdn-icons-png.flaticon.com/128/17500/17500837.png" alt="Play Task" class="w-24 h-24 relative z-10 play-pulse cursor-pointer object-contain">
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Watch a Tokzo Ads</h3>
+                        <p class="text-gray-500 mb-8 font-medium">Earn <span class="text-yellow-500 font-bold">10 Coin</span> for Every Ads</p>
+                        <button id="daily-task-watch-btn" class="w-full bg-gradient-to-r from-green-500 to-teal-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-green-500/30 transform transition active:scale-95 flex items-center justify-center gap-2">
+                            <i class="fas fa-play"></i> Watch Now
+                        </button>
+                        <p class="text-xs text-gray-400 mt-4">Complete 20 tasks daily to maximize earnings.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Refer & Earn Screen -->
+        <div id="refer-screen" class="hidden h-screen flex flex-col bg-gray-50 overflow-y-auto">
+            <div class="p-4 flex items-center">
+                <button id="back-from-refer" class="w-10 h-10 bg-white rounded-full shadow flex items-center justify-center text-gray-600 hover:text-orange-500">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="ml-4 text-xl font-bold text-gray-800">Refer & Earn</h1>
+            </div>
+            <div class="mx-4 mt-2 mb-6">
+                <div class="refer-card-gradient rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10"></div>
+                    <div class="absolute bottom-0 left-0 -ml-8 -mb-8 w-24 h-24 rounded-full bg-white opacity-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <p class="text-orange-100 text-xs font-medium uppercase tracking-wider">Total Referral Balance</p>
+                                <h2 class="text-3xl font-bold mt-1" id="refer-balance">৳ 0.00</h2>
+                            </div>
+                            <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                                <i class="fas fa-gift text-white"></i>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-center bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                            <div>
+                                <p class="text-[10px] text-orange-100 uppercase">Total Refer</p>
+                                <p class="font-bold text-lg" id="total-refers">0</p>
+                            </div>
+                            <div class="border-l border-white/20">
+                                <p class="text-[10px] text-orange-100 uppercase">Reward Per Refer</p>
+                                <p class="font-bold text-lg">৳25</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mx-6 mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                    <i class="fas fa-book-open text-orange-500 mr-2"></i> Referral Rules
+                </h3>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-orange-500">
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        Refer your friends using your unique link. If someone creates a new account using your link and watches any <span class="font-bold text-orange-600">3 Ads</span>, you will instantly get <span class="font-bold text-green-600">25 TK</span> Reward Bonus!
+                    </p>
+                </div>
+            </div>
+            <div class="mx-6 mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                    <i class="fab fa-telegram text-blue-500 mr-2"></i> Your Unique Referral Link
+                </h3>
+                <div class="bg-white p-5 rounded-xl shadow-lg border border-gray-100 text-center relative overflow-hidden">
+                     <div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full -mr-8 -mt-8"></div>
+                    <p class="text-gray-500 text-sm mb-4">Share this link with your friends to start earning.</p>
+                    <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg p-2 mb-4">
+                        <i class="fas fa-link text-gray-400 ml-2"></i>
+                        <input type="text" id="refer-link-input" readonly class="w-full bg-transparent border-none focus:ring-0 text-sm text-gray-600 px-3 truncate" value="Loading link...">
+                    </div>
+                    <button id="copy-refer-btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 rounded-lg font-bold shadow-md hover:shadow-lg hover:shadow-blue-500/30 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-copy"></i> Copy Link
+                    </button>
+                    <div class="mt-4 flex justify-center gap-4">
+                         <a href="#" id="share-telegram" class="w-10 h-10 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center hover:bg-blue-200 transition">
+                             <i class="fab fa-telegram-plane text-xl"></i>
+                         </a>
+                         <a href="#" id="share-whatsapp" class="w-10 h-10 rounded-full bg-green-100 text-green-500 flex items-center justify-center hover:bg-green-200 transition">
+                             <i class="fab fa-whatsapp text-xl"></i>
+                         </a>
+                         <a href="#" id="share-facebook" class="w-10 h-10 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center hover:bg-blue-100 transition">
+                             <i class="fab fa-facebook-f text-xl"></i>
+                         </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Spin & Win Screen -->
+        <div id="spin-screen" class="hidden h-screen flex flex-col bg-gray-50 overflow-y-auto">
+            <!-- Header with Back Button -->
+            <div class="p-4 flex items-center z-20">
+                <button id="back-from-spin" class="w-10 h-10 bg-white rounded-full shadow flex items-center justify-center text-gray-600 hover:text-purple-500">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="ml-4 text-xl font-bold text-gray-800">Spin & Win</h1>
+            </div>
+
+            <div class="flex-grow flex flex-col items-center justify-center pb-10">
+                
+                <!-- Balance Display -->
+                <div class="bg-white px-6 py-2 rounded-full shadow-md mb-8 flex items-center gap-2 border border-purple-100">
+                    <span class="text-gray-500 text-sm">Balance:</span>
+                    <span class="font-bold text-purple-600 text-lg" id="spin-balance">0</span>
+                    <i class="fas fa-coins text-yellow-400"></i>
+                </div>
+
+                <!-- Wheel Wrapper -->
+                <div class="wheel-container relative mb-10">
+                    <!-- Marker -->
+                    <div class="marker"></div>
+                    
+                    <!-- The Wheel -->
+                    <div id="wheel" class="wheel">
+                        <!-- Segments logic handled via CSS gradient, numbers placed via absolute positioning -->
+                        <!-- 6 Segments: 0-60, 60-120, 120-180, 180-240, 240-300, 300-360 -->
+                        
+                        <!-- Values (Rotated to match segments) -->
+                        <div class="wheel-number" style="transform: rotate(30deg) translate(0, -110px) rotate(-30deg);">10</div>
+                        <div class="wheel-number" style="transform: rotate(90deg) translate(0, -110px) rotate(-90deg);">50</div>
+                        <div class="wheel-number" style="transform: rotate(150deg) translate(0, -110px) rotate(-150deg);">0</div>
+                        <div class="wheel-number" style="transform: rotate(210deg) translate(0, -110px) rotate(-210deg);">20</div>
+                        <div class="wheel-number" style="transform: rotate(270deg) translate(0, -110px) rotate(-270deg);">100</div>
+                        <div class="wheel-number" style="transform: rotate(330deg) translate(0, -110px) rotate(-330deg);">5</div>
+                    </div>
+                    
+                    <!-- Center Decor -->
+                    <div class="center-circle">
+                        <i class="fas fa-star text-yellow-400 text-xl"></i>
+                    </div>
+                </div>
+
+                <!-- Spin Button -->
+                <button id="spin-now-btn" class="w-64 spin-bg-gradient text-white py-4 rounded-full font-bold text-xl shadow-lg hover:shadow-purple-500/50 transform transition active:scale-95 flex items-center justify-center gap-2 border-4 border-white">
+                    SPIN NOW
+                </button>
+                
+                <p class="text-gray-400 text-sm mt-6">Try your luck and win coins!</p>
+            </div>
+        </div>
+
+        <!-- Home Dashboard -->
+        <div id="home-screen" class="hidden h-screen flex flex-col">
+            <div class="gradient-bg text-white p-6 rounded-b-3xl">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-blue-500"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-medium" id="user-greeting">Hello, User!</h2>
+                            <p class="text-blue-100 text-sm">Welcome back</p>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    </div>
+                </div>
+                
+                <!-- IMPROVED TOTAL COIN & BALANCE CARD -->
+                <div class="relative overflow-hidden bg-white/20 border border-white/30 p-5 rounded-3xl backdrop-blur-md shadow-lg">
+                    
+                    <!-- Live Rate Badge (Top Center) -->
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 bg-yellow-400/90 text-blue-900 text-[10px] font-bold px-3 py-1 rounded-b-lg shadow-sm z-10">
+                        <i class="fas fa-bolt text-red-600 mr-1 animate-pulse"></i> 1000 Coins = 10 BDT
+                    </div>
+
+                    <!-- Content Grid -->
+                    <div class="flex justify-between items-center mt-2">
+                        <!-- Coins Section -->
+                        <div class="flex-1 text-center">
+                            <p class="text-blue-100 text-xs uppercase tracking-wider mb-1">Total Coins</p>
+                            <div class="flex items-center justify-center gap-2">
+                                 <span class="text-2xl font-extrabold text-white drop-shadow-sm" id="total-coins">0</span>
+                                 <i class="fas fa-coins text-yellow-300 text-xl filter drop-shadow"></i>
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="h-10 w-px bg-gradient-to-b from-transparent via-white/40 to-transparent mx-2"></div>
+
+                        <!-- Balance Section -->
+                        <div class="flex-1 text-center">
+                            <p class="text-blue-100 text-xs uppercase tracking-wider mb-1">Wallet Balance</p>
+                            <div class="flex items-center justify-center gap-1">
+                                <span class="text-2xl font-extrabold text-white drop-shadow-sm" id="wallet-balance">৳ 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decorative Background Element -->
+                    <div class="absolute -bottom-4 -right-4 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
+                    <div class="absolute -top-4 -left-4 w-16 h-16 bg-blue-400/20 rounded-full blur-xl"></div>
+                </div>
+            </div>
+            
+            <div class="p-6 grid grid-cols-3 gap-4">
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105" id="watch-ad-btn">
+                    <div class="w-12 h-12 gold-gradient rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-ad text-white"></i>
+                    </div>
+                    <p class="text-sm font-medium">Watch Ads</p>
+                </div>
+                
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105" id="daily-task-btn">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-tasks text-blue-500"></i>
+                    </div>
+                    <p class="text-sm font-medium">Daily Tasks</p>
+                </div>
+                
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105" id="spin-win-btn">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-sync-alt text-purple-500"></i>
+                    </div>
+                    <p class="text-sm font-medium">Spin & Win</p>
+                </div>
+                
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-scroll text-green-500"></i>
+                    </div>
+                    <p class="text-sm font-medium">Scratch & Win</p>
+                </div>
+                
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105">
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-gift text-red-500"></i>
+                    </div>
+                    <p class="text-sm font-medium">Offers (CPA)</p>
+                </div>
+                
+                <div class="bg-white card-shadow rounded-2xl p-4 text-center smooth-transition hover:scale-105" id="refer-earn-btn">
+                    <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-user-friends text-orange-500"></i>
+                    </div>
+                    <p class="text-sm font-medium">Refer & Earn</p>
+                </div>
+            </div>
+            
+            <div class="px-6 space-y-4 flex-grow overflow-y-auto padding-bottom-nav">
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-medium text-gray-800">Today's Earnings</h3>
+                        <p class="text-blue-500 font-medium" id="today-earnings">৳ 0.00</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" id="daily-goal-progress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1" id="daily-goal-text">0% of daily goal achieved</p>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium text-gray-800">Daily Bonus</h3>
+                            <p class="text-sm text-gray-600">Login for 5 days in a row</p>
+                        </div>
+                        <button class="gold-gradient text-white px-4 py-2 rounded-lg text-sm font-medium" id="claim-bonus-btn">Claim</button>
+                    </div>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <h3 class="font-medium text-gray-800 mb-3">Activity Summary</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                                    <i class="fas fa-ad text-blue-500 text-xs"></i>
+                                </div>
+                                <p class="text-sm">Ads Watched</p>
+                            </div>
+                            <p class="text-sm font-medium" id="ads-watched">0/20</p>
+                        </div>
+                        <div class="flex justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-2">
+                                    <i class="fas fa-tasks text-green-500 text-xs"></i>
+                                </div>
+                                <p class="text-sm">Tasks Completed</p>
+                            </div>
+                            <p class="text-sm font-medium" id="tasks-completed">0/15</p>
+                        </div>
+                        <div class="flex justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mr-2">
+                                    <i class="fas fa-user-friends text-purple-500 text-xs"></i>
+                                </div>
+                                <p class="text-sm">Referrals</p>
+                            </div>
+                            <p class="text-sm font-medium" id="referrals-count">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </div>
+            
+            <div class="flex justify-around items-center bg-white border-t border-gray-200 py-3">
+                <div class="text-center text-blue-500">
+                    <i class="fas fa-home text-lg"></i>
+                    <p class="text-xs mt-1">Home</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-tasks text-lg"></i>
+                    <p class="text-xs mt-1">Tasks</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-wallet text-lg"></i>
+                    <p class="text-xs mt-1">Wallet</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-user text-lg"></i>
+                    <p class="text-xs mt-1">Profile</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task List Screen -->
+        <div id="task-list-screen" class="hidden h-screen flex flex-col">
+             <div class="p-6 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-800">Available Tasks</h1>
+            </div>
+            <div class="flex-grow overflow-y-auto p-4 space-y-4">
+                <div class="flex space-x-2 overflow-x-auto pb-2 scrollbar-hide">
+                    <span class="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">All</span>
+                    <span class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">YouTube</span>
+                    <span class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">Telegram</span>
+                    <span class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">App Install</span>
+                    <span class="bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">Visit Link</span>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fab fa-youtube text-red-500"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="font-medium text-gray-800">Watch YouTube Video</h3>
+                            <p class="text-xs text-gray-500">Watch for at least 30 seconds</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-yellow-500 font-medium">50 <i class="fas fa-coins"></i></p>
+                            <p class="text-xs text-gray-500">Easy</p>
+                        </div>
+                    </div>
+                    <button class="w-full gradient-bg text-white py-2 rounded-lg font-medium">Start Task</button>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fab fa-telegram text-blue-500"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="font-medium text-gray-800">Join Telegram Channel</h3>
+                            <p class="text-xs text-gray-500">Join and stay for 7 days</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-yellow-500 font-medium">80 <i class="fas fa-coins"></i></p>
+                            <p class="text-xs text-gray-500">Medium</p>
+                        </div>
+                    </div>
+                    <button class="w-full gradient-bg text-white py-2 rounded-lg font-medium">Start Task</button>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-mobile-alt text-green-500"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="font-medium text-gray-800">Install Mobile App</h3>
+                            <p class="text-xs text-gray-500">Install and open the app</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-yellow-500 font-medium">120 <i class="fas fa-coins"></i></p>
+                            <p class="text-xs text-gray-500">Hard</p>
+                        </div>
+                    </div>
+                    <button class="w-full gradient-bg text-white py-2 rounded-lg font-medium">Start Task</button>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-link text-purple-500"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="font-medium text-gray-800">Visit Website</h3>
+                            <p class="text-xs text-gray-500">Stay for 1 minute</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-yellow-500 font-medium">30 <i class="fas fa-coins"></i></p>
+                            <p class="text-xs text-gray-500">Easy</p>
+                        </div>
+                    </div>
+                    <button class="w-full gradient-bg text-white py-2 rounded-lg font-medium">Start Task</button>
+                </div>
+                <div class="bg-white card-shadow rounded-2xl p-4">
+                    <div class="flex items-center mb-3">
+                        <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-poll text-orange-500"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <h3 class="font-medium text-gray-800">Complete Survey</h3>
+                            <p class="text-xs text-gray-500">Answer all questions</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-yellow-500 font-medium">200 <i class="fas fa-coins"></i></p>
+                            <p class="text-xs text-gray-500">Hard</p>
+                        </div>
+                    </div>
+                    <button class="w-full gradient-bg text-white py-2 rounded-lg font-medium">Start Task</button>
+                </div>
+                <div class="h-4"></div>
+            </div>
+            <div class="flex justify-around items-center bg-white border-t border-gray-200 py-3">
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-home text-lg"></i>
+                    <p class="text-xs mt-1">Home</p>
+                </div>
+                <div class="text-center text-blue-500">
+                    <i class="fas fa-tasks text-lg"></i>
+                    <p class="text-xs mt-1">Tasks</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-wallet text-lg"></i>
+                    <p class="text-xs mt-1">Wallet</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-user text-lg"></i>
+                    <p class="text-xs mt-1">Profile</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Screen -->
+        <div id="wallet-screen" class="hidden h-screen flex flex-col">
+             <div class="p-6 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-800">My Wallet</h1>
+            </div>
+            <div class="flex-grow overflow-y-auto">
+                <!-- IMPROVED WALLET SCREEN CARD -->
+                <div class="relative overflow-hidden m-6 p-6 rounded-3xl bg-gradient-to-br from-blue-900 to-indigo-900 text-white shadow-2xl border border-white/10">
+                    
+                    <!-- Top Section with Rate Badge -->
+                    <div class="flex justify-between items-start">
+                        <div>
+                             <p class="text-indigo-200 text-sm font-medium tracking-wider mb-1">Total Balance</p>
+                             <h2 class="text-4xl font-bold text-white tracking-tight" id="wallet-total-balance">৳ 0.00</h2>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-[10px] font-bold text-yellow-300 shadow-sm flex items-center">
+                            <i class="fas fa-bolt mr-1"></i> Coin 1000 = 10 BDT
+                        </div>
+                    </div>
+
+                    <!-- Bottom Section with Coins -->
+                    <div class="mt-6 flex items-center">
+                        <div class="bg-indigo-800/50 p-2 rounded-lg mr-3">
+                            <i class="fas fa-coins text-yellow-400 text-xl"></i>
+                        </div>
+                        <div>
+                             <p class="text-indigo-200 text-xs">Available Coins</p>
+                             <p class="text-lg font-bold" id="wallet-total-coins">0 Coins</p>
+                        </div>
+                    </div>
+
+                    <!-- Decor -->
+                    <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl"></div>
+                    <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                </div>
+
+                <div class="px-6 mb-6">
+                    <button class="w-full gold-gradient text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2" id="convert-coins-btn">
+                        <i class="fas fa-exchange-alt"></i>
+                        Convert Coins to Money
+                    </button>
+                </div>
+                <div class="px-6">
+                    <div class="flex border-b border-gray-200">
+                        <button class="flex-1 py-3 text-center font-medium text-blue-500 border-b-2 border-blue-500" id="earnings-tab">Earnings</button>
+                        <button class="flex-1 py-3 text-center font-medium text-gray-500" id="withdrawals-tab">Withdrawals</button>
+                    </div>
+                    <div class="py-4 space-y-4" id="earnings-history"></div>
+                    <div class="py-4 space-y-4 hidden" id="withdrawals-history"></div>
+                    <div class="h-4"></div>
+                </div>
+            </div>
+            <div class="flex justify-around items-center bg-white border-t border-gray-200 py-3">
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-home text-lg"></i>
+                    <p class="text-xs mt-1">Home</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-tasks text-lg"></i>
+                    <p class="text-xs mt-1">Tasks</p>
+                </div>
+                <div class="text-center text-blue-500">
+                    <i class="fas fa-wallet text-lg"></i>
+                    <p class="text-xs mt-1">Wallet</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-user text-lg"></i>
+                    <p class="text-xs mt-1">Profile</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div id="profile-screen" class="hidden h-screen flex flex-col">
+             <div class="p-6 border-b border-gray-200">
+                <h1 class="text-xl font-bold text-gray-800">My Profile</h1>
+            </div>
+            <div class="flex-grow overflow-y-auto">
+                <div class="p-6 flex items-center">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-user text-blue-500 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800" id="profile-name">User Name</h2>
+                        <p class="text-gray-600" id="profile-email">user@example.com</p>
+                        <p class="text-sm text-gray-500 mt-1" id="profile-join-date">Member since ...</p>
+                    </div>
+                </div>
+                <div class="px-6 grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white card-shadow rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-gray-800" id="profile-coins">0</p>
+                        <p class="text-xs text-gray-500">Coins</p>
+                    </div>
+                    <div class="bg-white card-shadow rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-gray-800" id="profile-balance">৳0</p>
+                        <p class="text-xs text-gray-500">Balance</p>
+                    </div>
+                    <div class="bg-white card-shadow rounded-xl p-4 text-center">
+                        <p class="text-2xl font-bold text-gray-800" id="profile-tasks">0</p>
+                        <p class="text-xs text-gray-500">Tasks</p>
+                    </div>
+                </div>
+                <div class="px-6 space-y-2">
+                    <div class="flex items-center p-4 bg-white card-shadow rounded-xl">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-user-edit text-blue-500"></i>
+                        </div>
+                        <p class="flex-grow font-medium text-gray-800">Edit Profile</p>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center p-4 bg-white card-shadow rounded-xl">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-cog text-green-500"></i>
+                        </div>
+                        <p class="flex-grow font-medium text-gray-800">Settings</p>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center p-4 bg-white card-shadow rounded-xl">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-question-circle text-purple-500"></i>
+                        </div>
+                        <p class="flex-grow font-medium text-gray-800">Help & Support</p>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center p-4 bg-white card-shadow rounded-xl">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-share-alt text-red-500"></i>
+                        </div>
+                        <p class="flex-grow font-medium text-gray-800">Invite Friends</p>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="flex items-center p-4 bg-white card-shadow rounded-xl" id="logout-btn">
+                        <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-sign-out-alt text-gray-500"></i>
+                        </div>
+                        <p class="flex-grow font-medium text-gray-800">Logout</p>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <div class="h-4"></div>
+                </div>
+            </div>
+            <div class="flex justify-around items-center bg-white border-t border-gray-200 py-3">
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-home text-lg"></i>
+                    <p class="text-xs mt-1">Home</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-tasks text-lg"></i>
+                    <p class="text-xs mt-1">Tasks</p>
+                </div>
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-wallet text-lg"></i>
+                    <p class="text-xs mt-1">Wallet</p>
+                </div>
+                <div class="text-center text-blue-500">
+                    <i class="fas fa-user text-lg"></i>
+                    <p class="text-xs mt-1">Profile</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCrLikuZQEIOQ6kHmdbcSocjQiHYC3bZmE",
+            authDomain: "tokzo-6ef75.firebaseapp.com",
+            databaseURL: "https://tokzo-6ef75-default-rtdb.firebaseio.com",
+            projectId: "tokzo-6ef75",
+            storageBucket: "tokzo-6ef75.firebasestorage.app",
+            messagingSenderId: "627019131746",
+            appId: "1:627019131746:web:366d9466ee3ca7a97a5a3b"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // ------------------ WITHDRAWAL LOGIC ------------------
+        const methods = {
+            'bkash': { name: 'Bkash', min: 105, fee: 5, currency: '৳', placeholder: 'Enter Bkash Number', type: 'number' },
+            'nagad': { name: 'Nagad', min: 115, fee: 15, currency: '৳', placeholder: 'Enter Nagad Number', type: 'number' },
+            'trc20': { name: 'USDT TRC20', min: 1.36, fee: 0.36, currency: '$', placeholder: 'Enter TRC20 Address', type: 'text' }
+        };
+
+        let currentMethod = null;
+
+        // Functions made global so HTML onclick can find them
+        window.openWithdrawScreen = function() {
+            document.getElementById('watch-ads-screen').classList.add('hidden');
+            document.getElementById('withdraw-screen').classList.remove('hidden');
+            const user = auth.currentUser;
+            if(user) {
+                database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if(userData) {
+                        document.getElementById('withdraw-available-balance').innerText = `৳ ${userData.balance ? userData.balance.toFixed(2) : "0.00"}`;
+                    }
+                });
+            }
+        };
+
+        window.closeWithdrawScreen = function() {
+            document.getElementById('withdraw-screen').classList.add('hidden');
+            document.getElementById('watch-ads-screen').classList.remove('hidden');
+        };
+
+        // NEW: Open/Close Withdraw History Functions (FILTERED FOR LAST 7 DAYS)
+        window.openWithdrawHistory = function() {
+            document.getElementById('withdraw-screen').classList.add('hidden');
+            document.getElementById('withdraw-history-screen').classList.remove('hidden');
+            const user = auth.currentUser;
+            if(user) {
+                // Fetch full withdrawal history but filter on client side
+                database.ref('withdrawals/' + user.uid).once('value').then((snapshot) => {
+                    const container = document.getElementById('full-withdrawal-list');
+                    container.innerHTML = '';
+                    const withdrawals = snapshot.val();
+                    
+                    if (withdrawals) {
+                        // 7 Days Calculation (in milliseconds)
+                        const sevenDaysInMillis = 7 * 24 * 60 * 60 * 1000;
+                        const now = Date.now();
+                        let hasData = false;
+
+                        Object.keys(withdrawals).reverse().forEach(key => { 
+                            const w = withdrawals[key];
+                            const wTime = new Date(w.timestamp).getTime();
+                            
+                            // Check if transaction is within last 7 days
+                            if (now - wTime <= sevenDaysInMillis) {
+                                hasData = true;
+                                const el = document.createElement('div');
+                                el.className = 'flex justify-between items-center p-4 bg-white card-shadow rounded-xl border border-gray-100 hover:shadow-md transition';
+                                el.innerHTML = `
+                                    <div class="flex items-center">
+                                        <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mr-4">
+                                            <i class="fas fa-money-check-alt text-blue-500 text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-gray-800">${w.method}</p>
+                                            <p class="text-xs text-gray-500 mt-1"><i class="far fa-clock mr-1"></i>${new Date(w.timestamp).toLocaleDateString()}</p>
+                                            <p class="text-xs font-medium ${w.status === 'Pending' ? 'text-orange-500' : 'text-green-500'} mt-1">${w.status}</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-red-500 font-bold text-lg">-${w.amount} ${w.currency || '৳'}</p>
+                                        <p class="text-xs text-gray-400">Account: ...${w.account ? w.account.slice(-4) : ''}</p>
+                                    </div>
+                                `;
+                                container.appendChild(el);
+                            }
+                        });
+
+                        if (!hasData) {
+                            container.innerHTML = `
+                                <div class="flex flex-col items-center justify-center py-10 text-gray-400">
+                                    <i class="fas fa-calendar-times text-5xl mb-4 opacity-30"></i>
+                                    <p>No records in last 7 days</p>
+                                </div>
+                            `;
+                        }
+
+                    } else {
+                        container.innerHTML = `
+                            <div class="flex flex-col items-center justify-center py-10 text-gray-400">
+                                <i class="fas fa-history text-5xl mb-4 opacity-30"></i>
+                                <p>No withdrawal history found</p>
+                            </div>
+                        `;
+                    }
+                }).catch((error) => {
+                    console.error("Error loading withdrawal history:", error);
+                    const container = document.getElementById('full-withdrawal-list');
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-10 text-red-400">
+                            <i class="fas fa-exclamation-triangle text-5xl mb-4"></i>
+                            <p>Error loading history</p>
+                        </div>
+                    `;
+                });
+            }
+        };
+
+        window.closeWithdrawHistory = function() {
+            document.getElementById('withdraw-history-screen').classList.add('hidden');
+            document.getElementById('withdraw-screen').classList.remove('hidden');
+        };
+
+        window.selectMethod = function(methodKey) {
+            currentMethod = methods[methodKey];
+            document.querySelectorAll('.method-card').forEach(card => card.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const form = document.getElementById('withdraw-form');
+            const msg = document.getElementById('select-msg');
+            msg.classList.add('hidden');
+            form.classList.remove('hidden');
+            setTimeout(() => { form.classList.remove('opacity-0'); }, 50);
+
+            document.getElementById('account-label').innerText = methodKey === 'trc20' ? 'Wallet Address' : `${currentMethod.name} Number`;
+            document.getElementById('account-number').placeholder = currentMethod.placeholder;
+            document.getElementById('min-limit-text').innerText = `Min: ${currentMethod.currency} ${currentMethod.min}`;
+            document.getElementById('currency-symbol').innerText = currentMethod.currency;
+            document.getElementById('fee-display').innerText = `${currentMethod.currency} ${currentMethod.fee}`;
+            
+            document.getElementById('amount').value = '';
+            document.getElementById('receive-display').innerText = `${currentMethod.currency} 0.00`;
+            document.getElementById('error-msg').classList.add('hidden');
+        };
+
+        window.calculateTotal = function() {
+            if (!currentMethod) return;
+            const inputAmount = parseFloat(document.getElementById('amount').value);
+            const receiveEl = document.getElementById('receive-display');
+            const errorEl = document.getElementById('error-msg');
+
+            if (isNaN(inputAmount) || inputAmount <= 0) {
+                receiveEl.innerText = `${currentMethod.currency} 0.00`;
+                return;
+            }
+
+            if (inputAmount < currentMethod.min) {
+                errorEl.classList.remove('hidden');
+                receiveEl.innerText = `${currentMethod.currency} 0.00`;
+            } else {
+                errorEl.classList.add('hidden');
+                const finalAmount = inputAmount - currentMethod.fee;
+                const displayAmount = finalAmount > 0 ? finalAmount.toFixed(2) : "0.00";
+                receiveEl.innerText = `${currentMethod.currency} ${displayAmount}`;
+            }
+        };
+
+        window.processWithdraw = function() {
+            if (!currentMethod) { 
+                alert("Please select a method first."); 
+                return; 
+            }
+            
+            const user = auth.currentUser;
+            if(!user) { 
+                alert("Please login first"); 
+                return; 
+            }
+
+            const account = document.getElementById('account-number').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            if (!account) { 
+                alert(`Please enter your ${currentMethod.name} account details.`); 
+                return; 
+            }
+            if (!amount || amount < currentMethod.min) { 
+                alert(`Minimum withdrawal amount is ${currentMethod.currency} ${currentMethod.min}`); 
+                return; 
+            }
+
+            // Check Balance logic
+            database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                const userData = snapshot.val();
+                if(userData) {
+                    const currentBalance = userData.balance || 0;
+                    if(currentBalance < amount) {
+                        alert("Insufficient Balance!");
+                        return;
+                    }
+
+                    const confirmMsg = `Confirm Withdrawal?\n\nMethod: ${currentMethod.name}\nAccount: ${account}\nAmount: ${currentMethod.currency}${amount}\nFee: ${currentMethod.currency}${currentMethod.fee}\nYou Receive: ${currentMethod.currency}${(amount - currentMethod.fee).toFixed(2)}`;
+                    
+                    if(confirm(confirmMsg)) {
+                        const newBalance = currentBalance - amount;
+                        const receiveAmount = (amount - currentMethod.fee).toFixed(2);
+                        
+                        // Update User Balance
+                        database.ref('users/' + user.uid).update({ balance: newBalance });
+                        
+                        // Create Withdrawal Record with proper timestamp
+                        const withdrawRef = database.ref('withdrawals/' + user.uid).push();
+                        const timestamp = new Date().toISOString();
+                        
+                        const withdrawalData = {
+                            method: currentMethod.name,
+                            account: account,
+                            amount: amount,
+                            fee: currentMethod.fee,
+                            receive: receiveAmount,
+                            currency: currentMethod.currency,
+                            status: 'Pending',
+                            timestamp: timestamp,
+                            userId: user.uid
+                        };
+                        
+                        withdrawRef.set(withdrawalData)
+                        .then(() => {
+                            console.log("Withdrawal successfully saved:", withdrawalData);
+                            alert("Withdrawal request submitted successfully!\nIt will be processed within 24 hours.");
+                            
+                            // Reset form
+                            document.getElementById('withdraw-form').reset();
+                            document.getElementById('receive-display').innerText = `${currentMethod.currency} 0.00`;
+                            document.getElementById('withdraw-available-balance').innerText = `৳ ${newBalance.toFixed(2)}`;
+                            
+                            // Update user data
+                            loadUserData(user.uid);
+                            
+                            // Close withdraw screen and go back to ads screen
+                            setTimeout(() => {
+                                document.getElementById('withdraw-screen').classList.add('hidden');
+                                document.getElementById('watch-ads-screen').classList.remove('hidden');
+                            }, 1500);
+                            
+                        }).catch((error) => {
+                            console.error("Error saving withdrawal:", error);
+                            alert("Error processing withdrawal. Please try again.");
+                        });
+                    }
+                }
+            }).catch((error) => {
+                console.error("Error checking balance:", error);
+                alert("Error processing withdrawal. Please try again.");
+            });
+        };
+
+        // Function to check withdrawal data in console (for debugging)
+        window.checkWithdrawData = function() {
+            const user = auth.currentUser;
+            if(user) {
+                database.ref('withdrawals/' + user.uid).once('value').then((snapshot) => {
+                    console.log("Withdraw Data:", snapshot.val());
+                    alert("Check browser console for withdrawal data");
+                });
+            }
+        };
+        // ------------------ END WITHDRAWAL LOGIC ------------------
+
+        // Simple navigation system
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show splash screen first
+            const splashScreen = document.getElementById('splash-screen');
+            const onboardingScreens = document.getElementById('onboarding-screens');
+            const loginScreen = document.getElementById('login-screen');
+            const signupScreen = document.getElementById('signup-screen');
+            const homeScreen = document.getElementById('home-screen');
+            const taskListScreen = document.getElementById('task-list-screen');
+            const walletScreen = document.getElementById('wallet-screen');
+            const profileScreen = document.getElementById('profile-screen');
+            
+            // New Screens
+            const watchAdsScreen = document.getElementById('watch-ads-screen');
+            const dailyTaskScreen = document.getElementById('daily-task-screen');
+            const referScreen = document.getElementById('refer-screen');
+            const spinScreen = document.getElementById('spin-screen');
+            const withdrawScreen = document.getElementById('withdraw-screen');
+            const withdrawHistoryScreen = document.getElementById('withdraw-history-screen');
+            
+            // Daily Task Variables
+            let dailyTaskTimerInterval;
+
+            // Spin Variables
+            let isSpinning = false;
+            let currentRotation = 0;
+            
+            // Check if user is already logged in
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // User is signed in, show home screen
+                    splashScreen.classList.add('hidden');
+                    onboardingScreens.classList.add('hidden');
+                    loginScreen.classList.add('hidden');
+                    signupScreen.classList.add('hidden');
+                    homeScreen.classList.remove('hidden');
+                    
+                    // Load user data
+                    loadUserData(user.uid);
+                } else {
+                    // User is not signed in.
+                    if (!splashScreen.classList.contains('hidden')) {
+                        setTimeout(() => {
+                            splashScreen.classList.add('hidden');
+                            onboardingScreens.classList.remove('hidden');
+                        }, 3000);
+                    }
+                }
+            });
+            
+            // Onboarding navigation
+            let currentOnboardingSlide = 0;
+            const onboardingContainer = document.getElementById('onboarding-container');
+            const dots = document.querySelectorAll('.dot');
+            const nextBtn = document.getElementById('next-btn');
+            const skipBtn = document.getElementById('skip-btn');
+
+            // --- ANIMATION TRIGGER FUNCTION (For Advanced Text) ---
+            function restartTextAnimations() {
+                // Select all text elements that have the advanced animation class
+                const elements = document.querySelectorAll('.animate-text-advanced');
+                elements.forEach(el => {
+                    // Remove animation class/style to reset
+                    el.style.animation = 'none';
+                    // Trigger reflow (flush CSS changes)
+                    el.offsetHeight; 
+                    // Re-apply animation
+                    el.style.animation = null; 
+                });
+            }
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentOnboardingSlide < 2) {
+                    currentOnboardingSlide++;
+                    onboardingContainer.style.transform = `translateX(-${currentOnboardingSlide * 100}%)`;
+                    
+                    // Restart text animations for the new slide
+                    restartTextAnimations();
+                    
+                    // Update dots
+                    dots.forEach((dot, index) => {
+                        if (index === currentOnboardingSlide) {
+                            dot.classList.add('active');
+                            dot.classList.add('bg-white');
+                        } else {
+                            dot.classList.remove('active');
+                            dot.classList.remove('bg-white');
+                        }
+                    });
+                    
+                    if (currentOnboardingSlide === 2) {
+                        nextBtn.textContent = 'Get Started';
+                    }
+                } else {
+                    // Navigate to login screen
+                    onboardingScreens.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                }
+            });
+            
+            skipBtn.addEventListener('click', () => {
+                onboardingScreens.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+            
+            // Login/Signup navigation
+            document.getElementById('go-to-signup').addEventListener('click', (e) => {
+                e.preventDefault();
+                loginScreen.classList.add('hidden');
+                signupScreen.classList.remove('hidden');
+            });
+            
+            document.getElementById('go-to-login').addEventListener('click', (e) => {
+                e.preventDefault();
+                signupScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+            
+            // Login form submission
+            document.getElementById('login-btn').addEventListener('click', () => {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                clearErrors();
+                if (!email) { showError('login-email-error', 'Email is required'); return; }
+                if (!password) { showError('login-password-error', 'Password is required'); return; }
+                auth.signInWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;
+                        loginScreen.classList.add('hidden');
+                        homeScreen.classList.remove('hidden');
+                        loadUserData(user.uid);
+                    })
+                    .catch((error) => {
+                        const errorCode = error.code;
+                        if (errorCode === 'auth/user-not-found') showError('login-email-error', 'No account found');
+                        else if (errorCode === 'auth/wrong-password') showError('login-password-error', 'Incorrect password');
+                        else showError('login-email-error', error.message);
+                    });
+            });
+            
+            // Signup form submission
+            document.getElementById('signup-btn').addEventListener('click', () => {
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const referral = document.getElementById('referral').value;
+                const terms = document.getElementById('terms').checked;
+                clearErrors();
+                if (!name) { showError('signup-name-error', 'Full name is required'); return; }
+                if (!email) { showError('signup-email-error', 'Email is required'); return; }
+                if (!password) { showError('signup-password-error', 'Password is required'); return; }
+                if (password.length < 6) { showError('signup-password-error', 'Password 6+ chars'); return; }
+                if (password !== confirmPassword) { showError('signup-confirm-error', 'Passwords do not match'); return; }
+                if (!terms) { showError('signup-terms-error', 'Agree to terms'); return; }
+                
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        const user = userCredential.user;
+                        const userData = {
+                            name: name,
+                            email: email,
+                            coins: 0,
+                            balance: 0,
+                            referralBalance: 0,
+                            todayEarnings: 0,
+                            adsWatched: 0,
+                            tasksCompleted: 0,
+                            dailyTasksCount: 0,
+                            referrals: 0,
+                            joinDate: new Date().toISOString(),
+                            referralCode: referral || null
+                        };
+                        database.ref('users/' + user.uid).set(userData)
+                            .then(() => {
+                                signupScreen.classList.add('hidden');
+                                homeScreen.classList.remove('hidden');
+                                loadUserData(user.uid);
+                            })
+                            .catch((error) => {
+                                console.error('Error saving user data:', error);
+                                showError('signup-email-error', 'Error creating account.');
+                            });
+                    })
+                    .catch((error) => {
+                        showError('signup-email-error', error.message);
+                    });
+            });
+            
+           // Google login
+            document.getElementById('google-login-btn').addEventListener('click', () => {
+                const provider = new firebase.auth.GoogleAuthProvider();
+
+                auth.signInWithPopup(provider)
+                    .then((result) => {
+                        const user = result.user;
+                        
+                        // Check if user exists in database
+                        database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                            if (snapshot.exists()) {
+                                // Existing user - go to home screen
+                                document.getElementById('login-screen').classList.add('hidden');
+                                document.getElementById('home-screen').classList.remove('hidden');
+                                loadUserData(user.uid);
+                            } else {
+                                // New user - create default data
+                                const userData = {
+                                    name: user.displayName,
+                                    email: user.email,
+                                    coins: 0,
+                                    balance: 0,
+                                    referralBalance: 0,
+                                    todayEarnings: 0,
+                                    adsWatched: 0,
+                                    tasksCompleted: 0,
+                                    dailyTasksCount: 0,
+                                    referrals: 0,
+                                    joinDate: new Date().toISOString(),
+                                    referralCode: null
+                                };
+                                
+                                database.ref('users/' + user.uid).set(userData)
+                                    .then(() => {
+                                        document.getElementById('login-screen').classList.add('hidden');
+                                        document.getElementById('home-screen').classList.remove('hidden');
+                                        loadUserData(user.uid);
+                                    });
+                            }
+                        });
+                    })
+                    .catch((error) => {
+                        console.error(error);
+                        alert(error.message);
+                    });
+            });
+            
+            // --- Navigation Logic ---
+            document.getElementById('watch-ad-btn').addEventListener('click', () => {
+                homeScreen.classList.add('hidden');
+                watchAdsScreen.classList.remove('hidden');
+                loadWatchAdStats(); 
+            });
+
+            document.getElementById('daily-task-btn').addEventListener('click', () => {
+                homeScreen.classList.add('hidden');
+                dailyTaskScreen.classList.remove('hidden');
+                loadDailyTaskStats(); 
+            });
+
+            document.getElementById('refer-earn-btn').addEventListener('click', () => {
+                homeScreen.classList.add('hidden');
+                referScreen.classList.remove('hidden');
+                loadReferralData(); 
+            });
+
+            document.getElementById('spin-win-btn').addEventListener('click', () => {
+                homeScreen.classList.add('hidden');
+                spinScreen.classList.remove('hidden');
+                loadSpinData();
+            });
+
+            // --- Back Buttons ---
+            document.getElementById('back-from-ads').addEventListener('click', () => {
+                watchAdsScreen.classList.add('hidden');
+                homeScreen.classList.remove('hidden');
+                const user = auth.currentUser;
+                if(user) loadUserData(user.uid);
+            });
+
+            document.getElementById('back-from-daily-task').addEventListener('click', () => {
+                dailyTaskScreen.classList.add('hidden');
+                homeScreen.classList.remove('hidden');
+                if(dailyTaskTimerInterval) clearInterval(dailyTaskTimerInterval);
+                const user = auth.currentUser;
+                if(user) loadUserData(user.uid);
+            });
+
+            document.getElementById('back-from-refer').addEventListener('click', () => {
+                referScreen.classList.add('hidden');
+                homeScreen.classList.remove('hidden');
+                const user = auth.currentUser;
+                if(user) loadUserData(user.uid);
+            });
+
+             document.getElementById('back-from-spin').addEventListener('click', () => {
+                spinScreen.classList.add('hidden');
+                homeScreen.classList.remove('hidden');
+                const user = auth.currentUser;
+                if(user) loadUserData(user.uid);
+            });
+
+            // --- Spin Logic ---
+            document.getElementById('spin-now-btn').addEventListener('click', () => {
+                if (isSpinning) return;
+
+                const user = auth.currentUser;
+                if (!user) return;
+
+                const spinBtn = document.getElementById('spin-now-btn');
+                spinBtn.disabled = true;
+                spinBtn.classList.add('opacity-75');
+                isSpinning = true;
+
+                const segments = [10, 50, 0, 20, 100, 5];
+                
+                const randomSegmentIndex = Math.floor(Math.random() * segments.length);
+                const prize = segments[randomSegmentIndex];
+                
+                const segmentAngle = 60;
+                const targetAngle = 30 + (randomSegmentIndex * segmentAngle); 
+                
+                const extraSpins = 360 * 5;
+                const stopAngle = (360 - targetAngle) + extraSpins;
+                
+                const currentMod = currentRotation % 360;
+                const desiredMod = 360 - targetAngle;
+                let delta = desiredMod - currentMod;
+                if(delta < 0) delta += 360;
+                
+                const totalRotation = currentRotation + delta + extraSpins;
+                currentRotation = totalRotation;
+
+                const wheel = document.getElementById('wheel');
+                wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+                // Wait for animation to end (4 seconds)
+                setTimeout(() => {
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    spinBtn.classList.remove('opacity-75');
+                    
+                    // Award Prize
+                    if(prize > 0) {
+                        addCoins(user.uid, prize, 'Spin Win');
+                        alert(`Congratulations! You won ${prize} Coins!`);
+                    } else {
+                        alert("Better luck next time!");
+                    }
+                    
+                    loadSpinData(); // Update balance display
+                }, 4000);
+            });
+
+            function loadSpinData() {
+                const user = auth.currentUser;
+                if(user) {
+                    database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                        const userData = snapshot.val();
+                        if(userData) {
+                             document.getElementById('spin-balance').textContent = userData.coins || 0;
+                        }
+                    });
+                }
+            }
+
+            // --- Refer Link Copy Logic ---
+            document.getElementById('copy-refer-btn').addEventListener('click', () => {
+                const linkInput = document.getElementById('refer-link-input');
+                linkInput.select();
+                linkInput.setSelectionRange(0, 99999); 
+                try {
+                    navigator.clipboard.writeText(linkInput.value).then(() => {
+                        const originalText = document.getElementById('copy-refer-btn').innerHTML;
+                        document.getElementById('copy-refer-btn').innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        document.getElementById('copy-refer-btn').classList.remove('from-blue-500', 'to-blue-600');
+                        document.getElementById('copy-refer-btn').classList.add('from-green-500', 'to-green-600');
+                        setTimeout(() => {
+                            document.getElementById('copy-refer-btn').innerHTML = originalText;
+                            document.getElementById('copy-refer-btn').classList.add('from-blue-500', 'to-blue-600');
+                            document.getElementById('copy-refer-btn').classList.remove('from-green-500', 'to-green-600');
+                        }, 2000);
+                    });
+                } catch (err) {
+                    alert("Link: " + linkInput.value);
+                }
+            });
+
+            // Share buttons
+            document.getElementById('share-telegram').addEventListener('click', (e) => {
+                e.preventDefault();
+                const link = document.getElementById('refer-link-input').value;
+                window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join Tokzo and earn money! Use my link:")}`, '_blank');
+            });
+            document.getElementById('share-whatsapp').addEventListener('click', (e) => {
+                e.preventDefault();
+                const link = document.getElementById('refer-link-input').value;
+                window.open(`https://wa.me/?text=${encodeURIComponent("Join Tokzo and earn money! Use my link: " + link)}`, '_blank');
+            });
+            document.getElementById('share-facebook').addEventListener('click', (e) => {
+                e.preventDefault();
+                const link = document.getElementById('refer-link-input').value;
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`, '_blank');
+            });
+
+            // --- Monetag Ad Click Logic ---
+            document.getElementById('monetag-watch-btn').addEventListener('click', () => {
+                if (typeof show_10240826 === 'function') {
+                    show_10240826().then(() => {
+                        alert('You have seen an ad!');
+                        const user = auth.currentUser;
+                        if (user) {
+                            rewardAdMoney(user.uid, 50); 
+                        }
+                    });
+                } else {
+                    alert('Ad is loading or script blocked. Please try again in a few seconds.');
+                }
+            });
+
+            // --- Daily Task Watch Logic ---
+            document.getElementById('daily-task-watch-btn').addEventListener('click', () => {
+                const user = auth.currentUser;
+                if (!user) return;
+                const loader = document.getElementById('ad-loader-overlay');
+                loader.classList.remove('hidden');
+                setTimeout(() => {
+                    if (typeof show_10240826 === 'function') {
+                        show_10240826().then(() => {
+                            loader.classList.add('hidden');
+                            alert('You have seen an ad!');
+                            completeDailyTask(user.uid);
+                        }).catch(e => {
+                            loader.classList.add('hidden');
+                            console.log(e);
+                        });
+                    } else {
+                        loader.classList.add('hidden');
+                        alert('Ad script not ready. Please check internet connection.');
+                    }
+                }, 3000);
+            });
+            
+            // Claim bonus button
+            document.getElementById('claim-bonus-btn').addEventListener('click', () => {
+                const user = auth.currentUser;
+                if (user) {
+                    addCoins(user.uid, 100, 'Daily Bonus');
+                    alert('Daily bonus claimed! +100 coins');
+                }
+            });
+            
+            // Convert coins button
+            document.getElementById('convert-coins-btn').addEventListener('click', () => {
+                const user = auth.currentUser;
+                if (user) {
+                    convertCoinsToMoney(user.uid);
+                }
+            });
+            
+            // Wallet tabs
+            document.getElementById('earnings-tab').addEventListener('click', () => {
+                document.getElementById('earnings-tab').classList.add('text-blue-500', 'border-b-2', 'border-blue-500');
+                document.getElementById('withdrawals-tab').classList.remove('text-blue-500', 'border-b-2', 'border-blue-500');
+                document.getElementById('withdrawals-tab').classList.add('text-gray-500');
+                document.getElementById('earnings-history').classList.remove('hidden');
+                document.getElementById('withdrawals-history').classList.add('hidden');
+            });
+            
+            document.getElementById('withdrawals-tab').addEventListener('click', () => {
+                document.getElementById('withdrawals-tab').classList.add('text-blue-500', 'border-b-2', 'border-blue-500');
+                document.getElementById('earnings-tab').classList.remove('text-blue-500', 'border-b-2', 'border-blue-500');
+                document.getElementById('earnings-tab').classList.add('text-gray-500');
+                document.getElementById('withdrawals-history').classList.remove('hidden');
+                document.getElementById('earnings-history').classList.add('hidden');
+            });
+            
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                auth.signOut().then(() => {
+                    homeScreen.classList.add('hidden');
+                    taskListScreen.classList.add('hidden');
+                    walletScreen.classList.add('hidden');
+                    profileScreen.classList.add('hidden');
+                    watchAdsScreen.classList.add('hidden');
+                    dailyTaskScreen.classList.add('hidden');
+                    referScreen.classList.add('hidden');
+                    spinScreen.classList.add('hidden');
+                    withdrawScreen.classList.add('hidden');
+                    withdrawHistoryScreen.classList.add('hidden');
+                    onboardingScreens.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                }).catch((error) => {
+                    console.error('Error signing out:', error);
+                });
+            });
+            
+            // Bottom navigation logic
+            function handleBottomNav(text) {
+                homeScreen.classList.add('hidden');
+                taskListScreen.classList.add('hidden');
+                walletScreen.classList.add('hidden');
+                profileScreen.classList.add('hidden');
+                watchAdsScreen.classList.add('hidden');
+                dailyTaskScreen.classList.add('hidden');
+                referScreen.classList.add('hidden');
+                spinScreen.classList.add('hidden');
+                withdrawScreen.classList.add('hidden');
+                withdrawHistoryScreen.classList.add('hidden');
+                
+                if (text === 'Home') {
+                    homeScreen.classList.remove('hidden');
+                } else if (text === 'Tasks') {
+                    taskListScreen.classList.remove('hidden');
+                } else if (text === 'Wallet') {
+                    walletScreen.classList.remove('hidden');
+                    loadWalletData();
+                } else if (text === 'Profile') {
+                    profileScreen.classList.remove('hidden');
+                    loadProfileData();
+                }
+            }
+
+            [homeScreen, taskListScreen, walletScreen, profileScreen].forEach(screen => {
+                const navItems = screen.querySelectorAll('.flex.justify-around > div');
+                navItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        const text = item.querySelector('p').textContent;
+                        handleBottomNav(text);
+                    });
+                });
+            });
+            
+            // Loading animation
+            const loadingBar = document.querySelector('.loading-bar');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) { clearInterval(interval); } else { width++; loadingBar.style.width = width + '%'; }
+            }, 30);
+            
+            // Helper functions
+            function showError(elementId, message) {
+                const element = document.getElementById(elementId);
+                element.textContent = message;
+                element.style.display = 'block';
+            }
+            
+            function clearErrors() {
+                const errorElements = document.querySelectorAll('.error-message');
+                errorElements.forEach(element => { element.textContent = ''; element.style.display = 'none'; });
+            }
+            
+            function loadUserData(userId) {
+                database.ref('users/' + userId).on('value', (snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        document.getElementById('user-greeting').textContent = `Hello, ${userData.name}!`;
+                        document.getElementById('total-coins').textContent = userData.coins || 0;
+                        document.getElementById('wallet-balance').textContent = `৳ ${(userData.balance || 0).toFixed(2)}`;
+                        document.getElementById('today-earnings').textContent = `৳ ${(userData.todayEarnings || 0).toFixed(2)}`;
+                        
+                        document.getElementById('daily-goal-progress').style.width = '60%';
+                        document.getElementById('daily-goal-text').textContent = '60% of daily goal achieved';
+                        
+                        document.getElementById('ads-watched').textContent = `${userData.adsWatched || 0}/20`;
+                        document.getElementById('tasks-completed').textContent = `${userData.tasksCompleted || 0}/15`;
+                        document.getElementById('referrals-count').textContent = userData.referrals || 0;
+                    }
+                });
+            }
+
+            function loadWatchAdStats() {
+                const user = auth.currentUser;
+                if (!user) return;
+                database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        const totalAds = userData.adsWatched || 0;
+                        const totalAdRevenue = totalAds * 50; 
+                        const todayAds = userData.todayAdsWatched || 0; 
+                        document.getElementById('ad-total-watched').textContent = totalAds;
+                        document.getElementById('ad-revenue-display').textContent = `৳ ${totalAdRevenue.toFixed(2)}`;
+                        document.getElementById('ad-today-watched').textContent = todayAds;
+                    }
+                });
+            }
+
+            function loadDailyTaskStats() {
+                const user = auth.currentUser;
+                if (!user) return;
+                database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        document.getElementById('dt-total-balance').textContent = `৳ ${(userData.balance || 0).toFixed(2)}`;
+                        document.getElementById('dt-today-income').textContent = `৳ ${(userData.todayEarnings || 0).toFixed(2)}`;
+                        document.getElementById('dt-total-tasks').textContent = userData.tasksCompleted || 0;
+                        document.getElementById('dt-today-tasks').textContent = `${userData.dailyTasksCount || 0}/20`;
+                        checkTaskLockStatus(user.uid, userData);
+                    }
+                });
+            }
+
+            function loadReferralData() {
+                const user = auth.currentUser;
+                if (!user) return;
+                const botUsername = "Tokzo_bot"; 
+                const refLink = `https://t.me/${botUsername}?start=${user.uid}`;
+                document.getElementById('refer-link-input').value = refLink;
+                database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        document.getElementById('refer-balance').textContent = `৳ ${(userData.referralBalance || 0).toFixed(2)}`;
+                        document.getElementById('total-refers').textContent = userData.referrals || 0;
+                    }
+                });
+            }
+
+            function checkTaskLockStatus(userId, userData) {
+                const now = Date.now();
+                const lockTime = userData.taskLockTime || 0;
+                const lockContainer = document.getElementById('task-lock-container');
+                const taskBtn = document.getElementById('daily-task-watch-btn');
+                if (lockTime > now) {
+                    lockContainer.classList.remove('hidden');
+                    taskBtn.disabled = true;
+                    taskBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    startLockTimer(lockTime);
+                } else {
+                    if (lockTime !== 0 && lockTime <= now) {
+                        database.ref('users/' + userId).update({ taskLockTime: 0, dailyTasksCount: 0 });
+                        userData.dailyTasksCount = 0; 
+                        document.getElementById('dt-today-tasks').textContent = `0/20`;
+                    }
+                    lockContainer.classList.add('hidden');
+                    taskBtn.disabled = false;
+                    taskBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    if(dailyTaskTimerInterval) clearInterval(dailyTaskTimerInterval);
+                }
+            }
+
+            function startLockTimer(endTime) {
+                if(dailyTaskTimerInterval) clearInterval(dailyTaskTimerInterval);
+                const timerDisplay = document.getElementById('task-countdown-timer');
+                function updateTimer() {
+                    const now = Date.now();
+                    const distance = endTime - now;
+                    if (distance < 0) {
+                        clearInterval(dailyTaskTimerInterval);
+                        loadDailyTaskStats(); 
+                        return;
+                    }
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    timerDisplay.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+                updateTimer(); 
+                dailyTaskTimerInterval = setInterval(updateTimer, 1000);
+            }
+
+            function completeDailyTask(userId) {
+                database.ref('users/' + userId).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if(userData) {
+                        let currentDaily = userData.dailyTasksCount || 0;
+                        if (userData.taskLockTime && userData.taskLockTime > Date.now()) { alert("Locked!"); return; }
+                        if (currentDaily < 20) {
+                            const newCoins = (userData.coins || 0) + 10;
+                            const newTotalTasks = (userData.tasksCompleted || 0) + 1;
+                            currentDaily++;
+                            let updateData = { coins: newCoins, tasksCompleted: newTotalTasks, dailyTasksCount: currentDaily };
+                            const earningRef = database.ref('earnings/' + userId).push();
+                            earningRef.set({ type: 'Daily Task Ad', amount: 10, currency: 'Coins', timestamp: new Date().toISOString() });
+                            if (currentDaily >= 20) {
+                                updateData.taskLockTime = Date.now() + (24 * 60 * 60 * 1000);
+                                alert("Tasks completed for today!");
+                            }
+                            database.ref('users/' + userId).update(updateData).then(() => { loadDailyTaskStats(); });
+                        }
+                    }
+                });
+            }
+            
+            function loadWalletData() {
+                const user = auth.currentUser;
+                if (user) {
+                    database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                        const userData = snapshot.val();
+                        if (userData) {
+                            document.getElementById('wallet-total-balance').textContent = `৳ ${(userData.balance || 0).toFixed(2)}`;
+                            document.getElementById('wallet-total-coins').textContent = `${userData.coins || 0} Coins`;
+                            loadEarningsHistory(user.uid);
+                        }
+                    });
+                }
+            }
+            
+            function loadProfileData() {
+                const user = auth.currentUser;
+                if (user) {
+                    database.ref('users/' + user.uid).once('value').then((snapshot) => {
+                        const userData = snapshot.val();
+                        if (userData) {
+                            document.getElementById('profile-name').textContent = userData.name;
+                            document.getElementById('profile-email').textContent = userData.email;
+                            const joinDate = new Date(userData.joinDate);
+                            document.getElementById('profile-join-date').textContent = `Member since ${joinDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
+                            document.getElementById('profile-coins').textContent = userData.coins || 0;
+                            document.getElementById('profile-balance').textContent = `৳${userData.balance || 0}`;
+                            document.getElementById('profile-tasks').textContent = userData.tasksCompleted || 0;
+                        }
+                    });
+                }
+            }
+            
+            function loadEarningsHistory(userId) {
+                // Earnings
+                database.ref('earnings/' + userId).once('value').then((snapshot) => {
+                    const earningsHistory = document.getElementById('earnings-history');
+                    earningsHistory.innerHTML = '';
+                    const earnings = snapshot.val();
+                    if (earnings) {
+                        Object.keys(earnings).reverse().forEach(key => { 
+                            const earning = earnings[key];
+                            const earningElement = document.createElement('div');
+                            earningElement.className = 'flex justify-between items-center p-3 bg-white card-shadow rounded-xl mb-2';
+                            let iconClass = 'bg-blue-100', iconColor = 'text-blue-500', icon = 'fas fa-coins', amountSuffix = '<i class="fas fa-coins"></i>';
+                            if (earning.type === 'Watch Ad') { iconClass = 'bg-green-100'; iconColor = 'text-green-500'; icon = 'fas fa-ad'; amountSuffix = ' TK'; }
+                            else if (earning.type === 'Spin Win') { iconClass = 'bg-purple-100'; iconColor = 'text-purple-500'; icon = 'fas fa-sync-alt'; }
+                            earningElement.innerHTML = `
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 ${iconClass} rounded-full flex items-center justify-center mr-3">
+                                        <i class="${icon} ${iconColor}"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">${earning.type}</p>
+                                        <p class="text-xs text-gray-500">${new Date(earning.timestamp).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <p class="text-green-500 font-medium">+${earning.amount} ${amountSuffix}</p>
+                            `;
+                            earningsHistory.appendChild(earningElement);
+                        });
+                    } else {
+                        earningsHistory.innerHTML = '<p class="text-center text-gray-500 py-4">No earnings history yet</p>';
+                    }
+                });
+
+                // Withdrawals
+                database.ref('withdrawals/' + userId).once('value').then((snapshot) => {
+                    const container = document.getElementById('withdrawals-history');
+                    container.innerHTML = '';
+                    const withdrawals = snapshot.val();
+                    if (withdrawals) {
+                        Object.keys(withdrawals).reverse().forEach(key => { 
+                            const w = withdrawals[key];
+                            const el = document.createElement('div');
+                            el.className = 'flex justify-between items-center p-3 bg-white card-shadow rounded-xl mb-2';
+                            el.innerHTML = `
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas fa-arrow-up text-red-500"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-800">${w.method}</p>
+                                        <p class="text-xs text-gray-500">${w.status}</p>
+                                    </div>
+                                </div>
+                                <p class="text-red-500 font-medium">-${w.amount} ${w.currency || '৳'}</p>
+                            `;
+                            container.appendChild(el);
+                        });
+                    } else {
+                        container.innerHTML = '<p class="text-center text-gray-500 py-4">No withdrawals yet</p>';
+                    }
+                });
+            }
+            
+            function addCoins(userId, amount, type) {
+                database.ref('users/' + userId).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        const newCoins = (userData.coins || 0) + amount;
+                        const newTodayEarnings = (userData.todayEarnings || 0) + (amount / 10); 
+                        database.ref('users/' + userId).update({ coins: newCoins, todayEarnings: newTodayEarnings });
+                        const earningRef = database.ref('earnings/' + userId).push();
+                        earningRef.set({ type: type, amount: amount, timestamp: new Date().toISOString() });
+                        loadUserData(userId);
+                    }
+                });
+            }
+
+            function rewardAdMoney(userId, amountTk) {
+                database.ref('users/' + userId).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        const newBalance = (userData.balance || 0) + amountTk;
+                        const newTodayEarnings = (userData.todayEarnings || 0) + amountTk;
+                        const newAdsWatched = (userData.adsWatched || 0) + 1;
+                        const newTodayAdsWatched = (userData.todayAdsWatched || 0) + 1;
+                        database.ref('users/' + userId).update({ balance: newBalance, todayEarnings: newTodayEarnings, adsWatched: newAdsWatched, todayAdsWatched: newTodayAdsWatched });
+                        const earningRef = database.ref('earnings/' + userId).push();
+                        earningRef.set({ type: 'Watch Ad', amount: amountTk, currency: 'TK', timestamp: new Date().toISOString() });
+                        loadWatchAdStats(); 
+                    }
+                });
+            }
+            
+            function convertCoinsToMoney(userId) {
+                database.ref('users/' + userId).once('value').then((snapshot) => {
+                    const userData = snapshot.val();
+                    if (userData) {
+                        const coins = userData.coins || 0;
+                        if (coins < 100) { alert('You need at least 100 coins to convert to money'); return; }
+                        const moneyToAdd = coins / 10;
+                        const newBalance = (userData.balance || 0) + moneyToAdd;
+                        database.ref('users/' + userId).update({ coins: 0, balance: newBalance });
+                        alert(`Successfully converted ${coins} coins to ৳${moneyToAdd.toFixed(2)}`);
+                        loadUserData(userId);
+                        loadWalletData();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
